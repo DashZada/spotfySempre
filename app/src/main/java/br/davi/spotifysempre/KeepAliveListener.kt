@@ -98,6 +98,9 @@ class KeepAliveListener : NotificationListenerService() {
     private fun enabled() =
         getSharedPreferences("cfg", Context.MODE_PRIVATE).getBoolean("on", true)
 
+    private fun muteEnabled() =
+        getSharedPreferences("cfg", Context.MODE_PRIVATE).getBoolean("mute", true)
+
     // ---------- fone ----------
 
     private fun isHeadphone(d: AudioDeviceInfo): Boolean {
@@ -124,9 +127,9 @@ class KeepAliveListener : NotificationListenerService() {
 
     private fun onHeadphonesGone() {
         // O Android troca a saída de áudio com um pequeno atraso, então repete.
-        handler.postDelayed({ muteSpeaker() }, 300)
+        if (muteEnabled()) handler.postDelayed({ muteSpeaker() }, 300)
         handler.postDelayed({ play() }, 900)
-        handler.postDelayed({ muteSpeaker() }, 2000)
+        if (muteEnabled()) handler.postDelayed({ muteSpeaker() }, 2000)
     }
 
     // ---------- Spotify ----------
@@ -180,7 +183,7 @@ class KeepAliveListener : NotificationListenerService() {
 
     private fun resumeIfNeeded() {
         if (!enabled() || isSpotifyPlaying()) return
-        if (!hasHeadphones()) muteSpeaker()
+        if (!hasHeadphones() && muteEnabled()) muteSpeaker()
         play()
         interrupted = false
     }
